@@ -9,7 +9,7 @@ the script at `/script.js` and owns the tracker
 It never copies the tracker: a change to how the script reads its tag or
 its queue must be matched here.
 
-- Public, MIT. Repo to be `alexbabintsev/mettr-js` (public).
+- Public, MIT. Repo to be `mettrhq/js` (public).
 - Published by `.github/workflows/publish.yml` on a `v*` tag through npm
   Trusted Publishing (OIDC, provenance, no token). The very first version
   is published by hand (`npm publish --access public` with 2FA), since a
