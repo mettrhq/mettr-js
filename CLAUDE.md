@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 The npm package `mettr` (always lower case): a thin loader for mettr's
-browser script. The app (`~/Projects/mettr/www`, read its CLAUDE.md and
-`docs/spec.md`) serves the script at `/script.js` and owns the tracker
+browser script. Part of the mettr project folder (`~/Projects/mettr`):
+the app is `../www` (read its CLAUDE.md and `docs/spec.md`), which serves
+the script at `/script.js` and owns the tracker
 (`resources/js/tracker`); this package only adds the script tag with
 `data-key` (and `data-api`) and the `window.mettr` queue the script replays.
 It never copies the tracker: a change to how the script reads its tag or
