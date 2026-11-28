@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-The npm package `mettr` (always lower case): a thin loader for mettr's
+The npm package `@mettr/browser` (mettr is always lower case; npm refused
+the bare name `mettr` as too close to metro, mitt and mqtt, so every
+package goes under the `@mettr` organization): a thin loader for mettr's
 browser script. Part of the mettr project folder (`~/Projects/mettr`):
 the app is `../www` (read its CLAUDE.md and `docs/spec.md`), which serves
 the script at `/script.js` and owns the tracker

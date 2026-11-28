@@ -1,4 +1,4 @@
-# mettr
+# @mettr/browser
 
 Live analytics for websites and SaaS products: who is on your site right
 now, what they do, where they came from and what broke, with no delay.
@@ -6,7 +6,7 @@ This package adds [mettr](https://mettr.app)'s browser script to a page and
 sends the product's own events.
 
 ```bash
-npm install mettr
+npm install @mettr/browser
 ```
 
 ## Use
@@ -15,7 +15,7 @@ Load the script once, as early as you can, with the site's public key
 (mettr, the site's settings):
 
 ```js
-import { load, track } from 'mettr';
+import { load, track } from '@mettr/browser';
 
 load('pk_your_site_key');
 ```
