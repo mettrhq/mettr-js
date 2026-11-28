@@ -1,8 +1,19 @@
+# Publishes @mettr/browser to npm, with provenance, when a vX.Y.Z tag is pushed.
+#
+# One-time setup, with Trusted Publishing (no token stored anywhere):
+#   npmjs.com → @mettr/browser → Settings → Trusted Publisher → GitHub Actions:
+#     Organization or user: mettrhq    Repository: js
+#     Workflow filename: publish.yml   Environment: (empty)
+#     Permissions: npm stage publish
+# A run stages the version; it goes live once approved with 2FA on npmjs.com
+# (Staged Packages) or with `npm stage approve <stage-id>`. `npm stage`
+# needs npm 12.
+#
+# Releasing: bump "version" in package.json, commit, then
+#   git tag v0.1.1 && git push origin v0.1.1
+
 name: Publish
 
-# A tag v1.2.3 publishes version 1.2.3 to npm through Trusted Publishing:
-# npm trusts this workflow by OIDC, so no npm token is stored anywhere, and
-# the package gets a provenance statement linking it to this commit.
 on:
   push:
     tags: ['v*']
@@ -12,7 +23,7 @@ permissions:
 
 jobs:
   publish:
-    name: Publish to npm
+    name: Stage on npm
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,6 +49,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # prepublishOnly runs the types, the tests and the build first.
-      - name: Publish
-        run: npm publish --access public
+      - name: Types, tests (100% coverage) and build
+        run: npm run prepublishOnly
+
+      - name: Stage the version
+        run: npx -y npm@12.2.0 stage publish

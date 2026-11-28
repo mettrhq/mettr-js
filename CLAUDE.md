@@ -11,11 +11,12 @@ the script at `/script.js` and owns the tracker
 It never copies the tracker: a change to how the script reads its tag or
 its queue must be matched here.
 
-- Public, MIT. Repo to be `mettrhq/js` (public).
-- Published by `.github/workflows/publish.yml` on a `v*` tag through npm
-  Trusted Publishing (OIDC, provenance, no token). The very first version
-  is published by hand (`npm publish --access public` with 2FA), since a
-  trusted publisher is set on an existing package.
+- Public, MIT. Repo `mettrhq/js` (public).
+- Published as in xmlvalid's clients: `.github/workflows/publish.yml` on a
+  `v*` tag stages the version through npm Trusted Publishing (OIDC,
+  provenance, no token; permission "npm stage publish", `npm@12 stage
+  publish`), and the user approves it with 2FA on npmjs.com (Staged
+  Packages). Never publish by hand.
 - Gates: `npm run typecheck`, `npm test` (100% coverage), `npm run build`.
 
 ## Working with the user
