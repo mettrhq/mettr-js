@@ -14,7 +14,7 @@
     "homepage": "https://mettr.app",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/mettrhq/js.git"
+        "url": "git+https://github.com/mettrhq/mettr-js.git"
     },
     "exports": {
         ".": {

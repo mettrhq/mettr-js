@@ -11,7 +11,7 @@ the script at `/script.js` and owns the tracker
 It never copies the tracker: a change to how the script reads its tag or
 its queue must be matched here.
 
-- Public, MIT. Repo `mettrhq/js` (public).
+- Public, MIT. Repo `mettrhq/mettr-js` (public; `mettrhq/js` until 2026-11-29).
 - Published as in xmlvalid's clients: `.github/workflows/publish.yml` on a
   `v*` tag stages the version through npm Trusted Publishing (OIDC,
   provenance, no token; permission "npm stage publish", `npm@12 stage
