@@ -6,7 +6,7 @@
  * and adds its tag to HTML pages. Nothing on the site changes.
  */
 
-import { Mettr, type Visitor } from '@mettr/node';
+import { isMcpRequest, Mettr, type Visitor } from '@mettr/node';
 
 export type MettrEnv = {
     METTR_SECRET_KEY?: string;
@@ -117,7 +117,8 @@ export function mettrWorker<Env extends MettrEnv>(options: WorkerOptions<Env> = 
         const started = Date.now();
         const response = await (options.origin?.(request, env, ctx) ?? fetch(request));
 
-        if (options.assets === true || !ASSET.test(new URL(request.url).pathname)) {
+        // An MCP client's request is no page: the origin's SDK counts its calls.
+        if ((options.assets === true || !ASSET.test(new URL(request.url).pathname)) && !isMcpRequest(request)) {
             mettr.finished({ status: response.status, ms: Date.now() - started, visitor: seen });
             ctx.waitUntil(mettr.flush());
         }

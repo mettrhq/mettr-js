@@ -67,6 +67,12 @@ The visitor's address is Cloudflare's `CF-Connecting-IP`; mettr places
 the visitor and drops the address. Only what a browser may send passes
 through `/_live/events`.
 
+An MCP client's request (one that names the MCP protocol or a session,
+or asks for an event stream) passes through as it is, sending nothing:
+an assistant's user agent would read as a crawler's. To count the calls
+to an MCP server, use the SDK of the app behind the Worker, or in a
+Worker of your own that answers MCP, `withMcp` from `@mettr/node/mcp`.
+
 ## License
 
 MIT

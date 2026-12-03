@@ -99,6 +99,30 @@ Props are flat: up to 30, each a string, number, boolean or null. For
 anything else (subscriptions of your own billing, history, deploys),
 `getMettr()` gives the `@mettr/node` client.
 
+## Your MCP server
+
+If your app answers MCP in a route handler (`app/mcp/route.ts`, Vercel's
+`mcp-handler`), wrap it outside its auth, so a 401 that sends a client to
+sign in counts too:
+
+```ts
+import { withMcp } from '@mettr/next/server';
+
+const handler = createMcpHandler(/* your tools */);
+
+export const GET = withMcp(handler);
+export const POST = withMcp(handler, { userId: (request) => userFromToken(request) });
+```
+
+Each handshake, tool call, resource read and prompt becomes an `mcp.*`
+event with the client (Claude, ChatGPT, Cursor...), how it ended and how
+long it took, sent after the response through `after()`. Only the
+tool's, resource's or prompt's name is sent, never the arguments or the
+result, and nothing of the assistant's address or user agent; a failed
+call's message only with `errors: true`. The middleware sends no crawl
+for an MCP client's request. Read with Pro: see
+[MCP analytics](https://mettr.app/docs/mcp-analytics).
+
 ## License
 
 MIT

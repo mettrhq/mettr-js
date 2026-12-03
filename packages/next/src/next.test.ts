@@ -130,6 +130,16 @@ describe('the middleware', () => {
         ]);
     });
 
+    it("sends no crawl for an MCP client's request", async () => {
+        const fetchEvent = event();
+        const headers = { 'user-agent': 'Claude-User (claude-code/2.1)', accept: 'application/json, text/event-stream' };
+
+        await withMettr()(new NextRequest('https://example.com/mcp', { method: 'POST', headers }), fetchEvent);
+        await settle(fetchEvent);
+
+        expect(events()).toEqual([]);
+    });
+
     it('matches every page but next\'s own files', () => {
         const pattern = new RegExp(`^${matcher[0]}$`);
 
@@ -193,6 +203,28 @@ describe('the server helpers', () => {
             { type: 'error', name: 'exception', props: { class: 'TypeError' }, url: 'https://example.com/x?y=1', user_agent: 'A' },
             { type: 'error', name: 'exception', props: { class: 'RangeError' }, url: 'http://example.com/y' },
             { type: 'error', name: 'exception', props: { class: 'Error' }, url: '/z' },
+        ]);
+    });
+
+    it('count an MCP route handler\'s calls, sent after the response', async () => {
+        const handler = server.withMcp(async () => Response.json({ jsonrpc: '2.0', id: 1, result: { content: [] } }), { userId: () => '7' });
+        const call = () =>
+            new Request('https://example.com/mcp', {
+                method: 'POST',
+                headers: { 'user-agent': 'Claude-User (claude-code/2.1)' },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'validate_xml' } }),
+            });
+
+        await (await handler(call())).text();
+        await (await handler(call())).text();
+        // Sent as soon as the answer has gone; after() keeps the function alive until then.
+        expect(state.after).toHaveLength(2);
+
+        await settle();
+
+        expect(events()).toEqual([
+            { type: 'event', name: 'mcp.tool', user_id: '7', props: { tool: 'validate_xml', client: 'Claude-User', outcome: 'ok', duration_ms: expect.any(Number) } },
+            { type: 'event', name: 'mcp.tool', user_id: '7', props: { tool: 'validate_xml', client: 'Claude-User', outcome: 'ok', duration_ms: expect.any(Number) } },
         ]);
     });
 });

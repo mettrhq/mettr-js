@@ -127,6 +127,53 @@ mettr.subscription({
 });
 ```
 
+## Your MCP server
+
+If you run an MCP server with `@modelcontextprotocol/sdk`, wrap its
+transport (Streamable HTTP, SSE or stdio) before connecting it:
+
+```js
+import { trackMcp } from '@mettr/node/mcp';
+
+const transport = trackMcp(mettr, new StreamableHTTPServerTransport({ sessionIdGenerator: () => crypto.randomUUID() }), {
+    userId: (extra) => extra?.authInfo?.extra?.userId,   // who signed in, from your auth
+});
+await server.connect(transport);
+```
+
+Each call an AI assistant makes is sent as an event: `mcp.connect` (the
+handshake), `mcp.tool`, `mcp.resource` and `mcp.prompt`, with the tool's,
+resource's or prompt's name, the client (Claude, ChatGPT, Cursor…), its
+version, the protocol, how the call ended (`ok`, `tool_error`, `error`),
+the JSON-RPC error code and the time it took. Lists and pings are not
+sent. The MCP panels read them with mettr's Pro plan.
+
+The arguments and what came back are never sent; a failed call's message
+only with `errors: true` (its first 200 characters), as it may quote what
+the user's assistant sent. The client's address and user agent are not
+sent: they are the assistant's servers', so mettr counts the person by
+`userId` (or a hash of the session). A request your auth refuses before
+the transport sees it (the 401 that starts sign-in) is not counted here:
+for that, wrap the fetch handler instead.
+
+An MCP server behind a fetch handler (Hono, a Worker, `mcp-handler`, Bun
+or Deno) is wrapped whole, outside its auth, so a refusal at the door
+(`sign_in` for a 401, `forbidden`, `throttled`, `failed`) is counted too:
+
+```js
+import { withMcp } from '@mettr/node/mcp';
+
+const handler = withMcp(mettr, mcpHandler, {
+    userId: (request) => userFromToken(request),   // may be async
+});
+app.all('/mcp', (c) => handler(c.req.raw));       // Hono; a Worker passes (request, env, ctx)
+```
+
+A streamed answer is counted when its stream ends; a Worker's
+`ctx.waitUntil` keeps it alive until then (or pass `waitUntil`). The
+middleware of this package sends no crawl, 404 or timing for an MCP
+client's request (`isMcpRequest`) or for the path a transport answers on.
+
 ## History and deploys
 
 ```js

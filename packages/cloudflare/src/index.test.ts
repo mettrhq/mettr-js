@@ -126,6 +126,19 @@ describe('the worker', () => {
         expect(sent.map((event) => event.url)).toEqual(['https://example.com/app.js']);
     });
 
+    it("sends nothing for an MCP client's request", async () => {
+        origin = () => new Response('', { status: 401 });
+
+        await worker.fetch(
+            new Request('https://example.com/mcp', { method: 'POST', headers: { 'user-agent': 'Claude-User (claude-code/2.1)', accept: 'application/json, text/event-stream' } }),
+            env,
+            ctx,
+        );
+        await settle();
+
+        expect(sent).toEqual([]);
+    });
+
     it('serves the proxy from the site\'s own domain', async () => {
         const script = await worker.fetch(new Request('https://example.com/_live/script.js'), env, ctx);
         expect(await script.text()).toBe('/* s */');

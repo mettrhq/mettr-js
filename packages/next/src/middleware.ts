@@ -1,4 +1,4 @@
-import { visitorFromRequest } from '@mettr/node';
+import { isMcpRequest, visitorFromRequest } from '@mettr/node';
 import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server';
 import { getMettr, URL_HEADER } from './shared.js';
 
@@ -43,7 +43,8 @@ export function withMettr(middleware?: Middleware, options: MettrMiddlewareOptio
         const answered = (await middleware?.(request, event)) ?? null;
         const response = answered ?? NextResponse.next({ request: { headers } });
 
-        if (mettr.isCrawler(visitor.userAgent)) {
+        // An MCP client's request is no page: its calls are withMcp's (@mettr/next/server).
+        if (mettr.isCrawler(visitor.userAgent) && !isMcpRequest(request)) {
             // NextResponse.next() and a rewrite carry the page on: its status is unknown.
             const passes = answered === null || answered.headers.has('x-middleware-next') || answered.headers.has('x-middleware-rewrite');
 

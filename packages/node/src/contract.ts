@@ -40,6 +40,43 @@ export const TIMEOUT_MS = 3000;
 
 export const RESPONSE_TIME_SAMPLE = 0.05;
 
+/**
+ * Calls to the app's own MCP server (@mettr/node/mcp): the event of each
+ * JSON-RPC method recorded, the props sent, how a call may end, how much
+ * of an error's message is kept when asked, and where a request since MCP
+ * 2026-07-28 names its client and protocol.
+ */
+export const MCP = {
+    methods: {
+        initialize: 'mcp.connect',
+        'server/discover': 'mcp.connect',
+        'tools/call': 'mcp.tool',
+        'resources/read': 'mcp.resource',
+        'prompts/get': 'mcp.prompt',
+    },
+    props: [
+        'tool',
+        'resource',
+        'prompt',
+        'client',
+        'client_version',
+        'protocol',
+        'outcome',
+        'status',
+        'duration_ms',
+        'error_code',
+        'error',
+        'session',
+    ],
+    outcomes: ['ok', 'tool_error', 'error', 'sign_in', 'forbidden', 'throttled', 'failed'],
+    errorLength: 200,
+    meta: {
+        clientInfo: 'io.modelcontextprotocol/clientInfo',
+        protocolVersion: 'io.modelcontextprotocol/protocolVersion',
+    },
+    sessionHeader: 'Mcp-Session-Id',
+} as const;
+
 export const CRAWLER_PATTERN =
     /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly|screaming frog/i;
 

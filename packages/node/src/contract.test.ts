@@ -5,6 +5,7 @@ import {
     CRAWLER_PATTERN,
     DEFAULT_ENDPOINT,
     LIMITS,
+    MCP,
     PATHS,
     PROXY,
     RESPONSE_TIME_SAMPLE,
@@ -43,5 +44,16 @@ describe('the shared contract', () => {
         expect(CRAWLER_PATTERN.source).toBe(contract.crawler_pattern);
         expect(CRAWLER_PATTERN.flags).toBe('i');
         expect(CLOUDFLARE).toEqual(contract.cloudflare);
+        expect(MCP).toEqual({
+            methods: contract.mcp.methods,
+            props: contract.mcp.props,
+            outcomes: contract.mcp.outcomes,
+            errorLength: contract.mcp.error_length,
+            meta: {
+                clientInfo: contract.mcp.meta.client_info,
+                protocolVersion: contract.mcp.meta.protocol_version,
+            },
+            sessionHeader: contract.mcp.session_header,
+        });
     });
 });

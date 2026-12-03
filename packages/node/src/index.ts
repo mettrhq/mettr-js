@@ -8,7 +8,7 @@
 export { Mettr, VERSION } from './client.js';
 export type { MettrOptions } from './client.js';
 export * from './contract.js';
-export { settle, visitorFromRequest, withMettr } from './fetch.js';
+export { isMcpRequest, settle, visitorFromRequest, withMettr } from './fetch.js';
 export type { Handler, VisitorOptions, WithMettrOptions } from './fetch.js';
 export { forwardedFor, inRange, isIp, visitorIp } from './ip.js';
 export type * from './types.js';

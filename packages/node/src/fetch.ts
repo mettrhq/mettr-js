@@ -29,6 +29,19 @@ export function visitorFromRequest(request: Request, options: VisitorOptions = {
     };
 }
 
+/**
+ * Whether a request is an MCP client's (it names the protocol or a
+ * session, or asks for an event stream, as an MCP client's POST must), not
+ * a page: middleware sends no crawl, 404 or timing for it, as an
+ * assistant's user agent (Claude-User) reads as a crawler's. Its calls are
+ * withMcp's.
+ */
+export function isMcpRequest(request: Request): boolean {
+    const headers = request.headers;
+
+    return headers.has('mcp-protocol-version') || headers.has('mcp-session-id') || (headers.get('accept') ?? '').includes('text/event-stream');
+}
+
 type Context = { waitUntil?: (promise: Promise<unknown>) => void } | undefined;
 
 export type Handler<Env, Ctx extends Context> = (request: Request, env: Env, ctx: Ctx) => Response | Promise<Response>;
@@ -62,19 +75,27 @@ export function withMettr<Env = unknown, Ctx extends Context = Context>(
             return proxied;
         }
 
+        const page = !isMcpRequest(request);
+
         try {
             const response = await handler(request, env, ctx);
-            mettr.finished({
-                status: response.status,
-                ms: performance.now() - started,
-                route: options.route?.(request),
-                visitor,
-            });
+
+            if (page) {
+                mettr.finished({
+                    status: response.status,
+                    ms: performance.now() - started,
+                    route: options.route?.(request),
+                    visitor,
+                });
+            }
 
             return response;
         } catch (error) {
             mettr.exception(error, visitor);
-            mettr.finished({ status: 500, ms: performance.now() - started, route: options.route?.(request), visitor });
+
+            if (page) {
+                mettr.finished({ status: 500, ms: performance.now() - started, route: options.route?.(request), visitor });
+            }
 
             throw error;
         } finally {

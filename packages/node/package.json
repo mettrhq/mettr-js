@@ -13,7 +13,8 @@
         "express",
         "fastify",
         "hono",
-        "crawlers"
+        "crawlers",
+        "mcp"
     ],
     "homepage": "https://mettr.app/docs/node",
     "repository": {
@@ -40,6 +41,10 @@
         "./hono": {
             "types": "./dist/hono.d.ts",
             "default": "./dist/hono.js"
+        },
+        "./mcp": {
+            "types": "./dist/mcp.d.ts",
+            "default": "./dist/mcp.js"
         }
     },
     "main": "./dist/index.js",

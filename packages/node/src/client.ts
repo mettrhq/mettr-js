@@ -89,6 +89,14 @@ function escape(value: string): string {
     return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
+/** A URL's or a path's path, without its query. */
+function pathOf(url: string): string {
+    return url.startsWith('/') ? url.split(/[?#]/)[0]! : new URL(url, 'http://localhost').pathname;
+}
+
+/** How many MCP servers' paths are noted at most. */
+const MCP_PATHS = 100;
+
 /**
  * mettr's client: collects events and sends them in batches, so a request
  * never waits on mettr. Sending never throws into the app: a failed batch
@@ -114,6 +122,7 @@ export class Mettr {
     private subscriptionBuffer: Record<string, unknown>[] = [];
     private timer: ReturnType<typeof setTimeout> | undefined;
     private script: { body: string; until: number } | undefined;
+    private readonly mcpPaths = new Set<string>();
 
     constructor(options: MettrOptions = {}) {
         const vars = env();
@@ -281,7 +290,7 @@ export class Mettr {
             return false;
         }
 
-        const path = url.startsWith('/') ? url.split(/[?#]/)[0]! : new URL(url, 'http://localhost').pathname;
+        const path = pathOf(url);
 
         return this.ignore.some((pattern) => {
             const glob = `/${pattern.replace(/^\/+/, '')}`;
@@ -294,10 +303,11 @@ export class Mettr {
     /**
      * What a framework's middleware calls once the response is known: a
      * crawler's request becomes a crawl, a 404 an error, and a sample of
-     * requests sends its response time. mettr's own proxy path sends none.
+     * requests sends its response time. mettr's own proxy path sends none,
+     * nor an MCP server's (its calls are sent as mcp.* events instead).
      */
     finished({ status, ms, route, visitor }: Finished): void {
-        if (this.isProxy(visitor.url)) {
+        if (this.isProxy(visitor.url) || (visitor.url !== undefined && this.mcpPaths.has(pathOf(visitor.url)))) {
             return;
         }
 
@@ -310,6 +320,17 @@ export class Mettr {
 
         if (this.responseTimeSample > 0 && this.random() < this.responseTimeSample) {
             this.event('response_time', { ms: Math.round(ms), route: route ?? '(none)', status }, visitor);
+        }
+    }
+
+    /**
+     * Notes a path an MCP server answers on (trackMcp and withMcp do), so
+     * the middleware sends no crawl, 404 or timing for it: an assistant's
+     * user agent (Claude-User) reads as a crawler's.
+     */
+    mcpPath(url: string): void {
+        if (this.mcpPaths.size < MCP_PATHS) {
+            this.mcpPaths.add(pathOf(url));
         }
     }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { client, events } from '../test/fake';
-import { visitorFromRequest, withMettr } from './fetch';
+import { isMcpRequest, visitorFromRequest, withMettr } from './fetch';
 
 describe('the visitor of a fetch request', () => {
     it('is read from its url and headers', () => {
@@ -65,5 +65,27 @@ describe('withMettr', () => {
         await mettr.flush();
 
         expect(events(sent)).toMatchObject([{ type: 'error', name: 'exception', props: { class: 'RangeError' } }]);
+    });
+
+    it("sends no crawl, 404 or timing for an MCP client's request, its exception still", async () => {
+        const { mettr, sent } = client({ random: () => 0 });
+        const assistant = { 'user-agent': 'Claude-User (claude-code/2.1)' };
+        const answering = withMettr(mettr, () => new Response(null, { status: 404 }));
+        const failing = withMettr(mettr, () => {
+            throw new RangeError('boom');
+        });
+
+        await answering(new Request('https://example.com/mcp', { method: 'POST', headers: { ...assistant, accept: 'application/json, text/event-stream' } }), {}, {});
+        await answering(new Request('https://example.com/mcp', { headers: { ...assistant, 'mcp-protocol-version': '2025-06-18' } }), {}, {});
+        await expect(failing(new Request('https://example.com/mcp', { headers: { ...assistant, 'mcp-session-id': 's' } }), {}, {})).rejects.toThrow('boom');
+        await answering(new Request('https://example.com/page', { headers: assistant }), {}, {});
+        await mettr.flush();
+
+        expect(events(sent).map((event) => [event.type, event.url])).toEqual([
+            ['error', 'https://example.com/mcp'],
+            ['crawl', 'https://example.com/page'],
+            ['event', 'https://example.com/page'],
+        ]);
+        expect(isMcpRequest(new Request('https://example.com/', { headers: { accept: 'text/html' } }))).toBe(false);
     });
 });

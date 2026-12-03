@@ -1,4 +1,5 @@
 import { forwardedFor, type Props, type Subscription, type Visitor, visitorIp } from '@mettr/node';
+import { withMcp as trackFetch, type WithMcpOptions } from '@mettr/node/mcp';
 import type { Instrumentation } from 'next';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
@@ -74,6 +75,29 @@ export async function reportNotFound(visitor: ServerVisitor = {}): Promise<void>
         mettr.error('404', undefined, seen);
         later();
     }
+}
+
+/**
+ * A route handler that answers MCP (app/mcp/route.ts, mcp-handler's), its
+ * calls counted and sent after the response through after():
+ *
+ *     export const POST = withMcp(handler, { userId: (request) => ... });
+ *
+ * Wrap it outside the handler's auth, so the 401 that sends a client to
+ * sign in is counted too. See @mettr/node/mcp's withMcp.
+ */
+export function withMcp<Rest extends unknown[]>(
+    handler: (request: Request, ...rest: Rest) => Response | Promise<Response>,
+    options: Omit<WithMcpOptions, 'waitUntil'> = {},
+): (request: Request, ...rest: Rest) => Promise<Response> {
+    let wrapped: ((request: Request, ...rest: Rest) => Promise<Response>) | undefined;
+
+    return (request, ...rest) => {
+        // Made on the first request, once the environment is read.
+        wrapped ??= trackFetch(getMettr(), handler, { ...options, waitUntil: (promise) => after(() => promise) });
+
+        return wrapped(request, ...rest);
+    };
 }
 
 /**
