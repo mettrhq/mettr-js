@@ -37,7 +37,7 @@ npx wrangler secret put METTR_PUBLIC_KEY
 npx wrangler deploy
 ```
 
-The keys are in mettr, the site's settings, API keys.
+The keys are in mettr, the site's settings, Tracking.
 
 ## Settings
 

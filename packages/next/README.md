@@ -11,7 +11,7 @@ npm install @mettr/next
 ```
 
 Next.js 15.1 or later. Set `METTR_SECRET_KEY` and `METTR_PUBLIC_KEY` (the
-site's settings in mettr, API keys). Nothing is sent outside production
+site's settings in mettr, Tracking). Nothing is sent outside production
 unless `METTR_ENABLED=true`.
 
 ## 1. The script
