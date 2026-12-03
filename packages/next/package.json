@@ -1,0 +1,68 @@
+{
+    "name": "@mettr/next",
+    "version": "0.1.0",
+    "description": "Live analytics for websites and SaaS products: mettr for Next.js, with the script, a first-party proxy, crawlers, 404s and errors",
+    "license": "MIT",
+    "type": "module",
+    "keywords": [
+        "analytics",
+        "realtime",
+        "live",
+        "dashboard",
+        "privacy",
+        "nextjs",
+        "next",
+        "crawlers"
+    ],
+    "homepage": "https://mettr.app/docs/nextjs",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/mettrhq/mettr-js.git",
+        "directory": "packages/next"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./middleware": {
+            "types": "./dist/middleware.d.ts",
+            "default": "./dist/middleware.js"
+        },
+        "./server": {
+            "types": "./dist/server.d.ts",
+            "default": "./dist/server.js"
+        },
+        "./client": {
+            "types": "./dist/client.d.ts",
+            "default": "./dist/client.js"
+        }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "dependencies": {
+        "@mettr/browser": "^0.1.1",
+        "@mettr/node": "^0.1.0"
+    },
+    "peerDependencies": {
+        "next": ">=15.1",
+        "react": ">=19"
+    },
+    "devDependencies": {
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "next": "16.5.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    }
+}
