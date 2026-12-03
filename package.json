@@ -1,38 +1,18 @@
 {
-    "name": "@mettr/browser",
-    "version": "0.1.1",
-    "description": "Live analytics for websites and SaaS products: mettr's browser script, from npm",
+    "name": "mettr-js",
+    "private": true,
+    "description": "mettr's JavaScript packages: @mettr/browser, @mettr/node, @mettr/next",
     "license": "MIT",
     "type": "module",
-    "keywords": [
-        "analytics",
-        "realtime",
-        "live",
-        "dashboard",
-        "privacy"
+    "workspaces": [
+        "packages/browser",
+        "packages/node",
+        "packages/next"
     ],
-    "homepage": "https://mettr.app",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/mettrhq/mettr-js.git"
-    },
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "default": "./dist/index.js"
-        }
-    },
-    "main": "./dist/index.js",
-    "types": "./dist/index.d.ts",
-    "files": [
-        "dist"
-    ],
-    "sideEffects": false,
     "scripts": {
-        "build": "rm -rf dist && tsc -p tsconfig.build.json",
-        "typecheck": "tsc --noEmit",
-        "test": "vitest run --coverage",
-        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+        "build": "npm run build -w @mettr/browser -w @mettr/node -w @mettr/next",
+        "typecheck": "npm run build -w @mettr/browser -w @mettr/node && npm run typecheck --workspaces",
+        "test": "npm run build -w @mettr/browser -w @mettr/node && npm run test --workspaces"
     },
     "devDependencies": {
         "@vitest/coverage-v8": "5.1.2",

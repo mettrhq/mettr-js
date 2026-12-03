@@ -1,0 +1,38 @@
+{
+    "name": "@mettr/browser",
+    "version": "0.1.1",
+    "description": "Live analytics for websites and SaaS products: mettr's browser script, from npm",
+    "license": "MIT",
+    "type": "module",
+    "keywords": [
+        "analytics",
+        "realtime",
+        "live",
+        "dashboard",
+        "privacy"
+    ],
+    "homepage": "https://mettr.app",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/mettrhq/mettr-js.git",
+        "directory": "packages/browser"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    }
+}

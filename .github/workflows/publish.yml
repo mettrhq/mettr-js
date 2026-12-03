@@ -1,7 +1,10 @@
-# Publishes @mettr/browser to npm, with provenance, when a vX.Y.Z tag is pushed.
+# Publishes one package to npm, with provenance, when its tag is pushed:
+# browser-v0.1.2 for @mettr/browser, node-v0.1.0 for @mettr/node,
+# next-v0.1.0 for @mettr/next.
 #
-# One-time setup, with Trusted Publishing (no token stored anywhere):
-#   npmjs.com → @mettr/browser → Settings → Trusted Publisher → GitHub Actions:
+# One-time setup per package, with Trusted Publishing (no token stored
+# anywhere), once its first version is on npm:
+#   npmjs.com → @mettr/<package> → Settings → Trusted Publisher → GitHub Actions:
 #     Organization or user: mettrhq    Repository: mettr-js
 #     Workflow filename: publish.yml   Environment: (empty)
 #     Permissions: npm stage publish
@@ -9,14 +12,14 @@
 # (Staged Packages) or with `npm stage approve <stage-id>`. `npm stage`
 # needs npm 12.
 #
-# Releasing: bump "version" in package.json, commit, then
-#   git tag v0.1.1 && git push origin v0.1.1
+# Releasing: bump "version" in packages/<package>/package.json, commit, then
+#   git tag node-v0.1.0 && git push origin node-v0.1.0
 
 name: Publish
 
 on:
   push:
-    tags: ['v*']
+    tags: ['browser-v*', 'node-v*', 'next-v*']
 
 permissions:
   contents: read
@@ -41,16 +44,26 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Tag matches package.json
+      - name: Package and version from the tag
+        id: tag
         env:
           TAG: ${{ github.ref_name }}
-        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
+        run: |
+          package="${TAG%%-v*}"
+          version="${TAG#*-v}"
+          test "$version" = "$(node -p "require('./packages/$package/package.json').version")"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Build the packages it depends on
+        run: npm run build -w @mettr/browser -w @mettr/node
+
       - name: Types, tests (100% coverage) and build
+        working-directory: packages/${{ steps.tag.outputs.package }}
         run: npm run prepublishOnly
 
       - name: Stage the version
+        working-directory: packages/${{ steps.tag.outputs.package }}
         run: npx -y npm@12.2.0 stage publish
