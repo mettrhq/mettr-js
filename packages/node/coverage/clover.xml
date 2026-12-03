@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1796303802139" clover="3.2.0">
-  <project timestamp="1796303802139" name="All files">
+<coverage generated="1796305334001" clover="3.2.0">
+  <project timestamp="1796305334001" name="All files">
     <metrics statements="319" coveredstatements="319" conditionals="323" coveredconditionals="323" methods="79" coveredmethods="79" elements="721" coveredelements="721" complexity="0" loc="319" ncloc="319" packages="1" files="10" classes="10"/>
     <file name="client.ts" path="/Volumes/Black/Projects/mettr/js/packages/node/src/client.ts">
       <metrics statements="149" coveredstatements="149" conditionals="182" coveredconditionals="182" methods="41" coveredmethods="41"/>

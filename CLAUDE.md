@@ -26,12 +26,18 @@ folder (`~/Projects/mettr`): the app is `../www` (read its CLAUDE.md and
   `<Mettr />`, `withMettr` for middleware.ts / proxy.ts (Next 16), server
   helpers through `after()`, `reportNotFound`, `onRequestError`. Middleware
   cannot see a page's status: crawls are sent with its own answer or 200.
+- `packages/cloudflare`, `@mettr/cloudflare`: a Worker on `@mettr/node`
+  placed on a site's routes, passing each request to the origin (so a
+  crawl carries the origin's real status), the proxy, the tag added to
+  HTML pages through `HTMLRewriter` (`METTR_INJECT=false` to skip), assets
+  (by extension) sending nothing unless `assets: true`. Settings are
+  Worker variables; the visitor's address is `CF-Connecting-IP`.
 - `sdk-contract.json` is a copy of the app's `resources/sdk-contract.json`;
   `packages/node/src/contract.test.ts` holds the code to it. Copy it again
   when the app's changes.
 - Public, MIT. Repo `mettrhq/mettr-js`.
 - Published by `.github/workflows/publish.yml` on a tag `<package>-v<version>`
-  (`browser-v0.1.2`, `node-v0.1.0`, `next-v0.1.0`): npm Trusted Publishing
+  (`browser-v0.1.2`, `node-v0.1.0`, `next-v0.1.0`, `cloudflare-v0.1.0`): npm Trusted Publishing
   (OIDC, provenance, no token; "npm stage publish", `npm@12 stage
   publish`), approved by the user with 2FA on npmjs.com. A new package's
   first version is published by the user by hand, then its Trusted

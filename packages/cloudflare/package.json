@@ -1,0 +1,43 @@
+{
+    "name": "@mettr/cloudflare",
+    "version": "0.1.0",
+    "description": "Live analytics for any site on Cloudflare: a Worker that sends crawlers' visits, 404s and response times to mettr and adds its script, with no change to the site",
+    "license": "MIT",
+    "type": "module",
+    "keywords": [
+        "analytics",
+        "realtime",
+        "cloudflare",
+        "workers",
+        "crawlers",
+        "ai-crawlers",
+        "privacy"
+    ],
+    "homepage": "https://mettr.app/docs/cloudflare",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/mettrhq/mettr-js.git",
+        "directory": "packages/cloudflare"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "files": [
+        "dist"
+    ],
+    "sideEffects": false,
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "dependencies": {
+        "@mettr/node": "^0.1.0"
+    }
+}

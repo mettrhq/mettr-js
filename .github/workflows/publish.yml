@@ -1,6 +1,6 @@
 # Publishes one package to npm, with provenance, when its tag is pushed:
 # browser-v0.1.2 for @mettr/browser, node-v0.1.0 for @mettr/node,
-# next-v0.1.0 for @mettr/next.
+# next-v0.1.0 for @mettr/next, cloudflare-v0.1.0 for @mettr/cloudflare.
 #
 # One-time setup per package, with Trusted Publishing (no token stored
 # anywhere), once its first version is on npm:
@@ -19,7 +19,7 @@ name: Publish
 
 on:
   push:
-    tags: ['browser-v*', 'node-v*', 'next-v*']
+    tags: ['browser-v*', 'node-v*', 'next-v*', 'cloudflare-v*']
 
 permissions:
   contents: read

@@ -7,10 +7,11 @@
     "workspaces": [
         "packages/browser",
         "packages/node",
-        "packages/next"
+        "packages/next",
+        "packages/cloudflare"
     ],
     "scripts": {
-        "build": "npm run build -w @mettr/browser -w @mettr/node -w @mettr/next",
+        "build": "npm run build -w @mettr/browser -w @mettr/node -w @mettr/next -w @mettr/cloudflare",
         "typecheck": "npm run build -w @mettr/browser -w @mettr/node && npm run typecheck --workspaces",
         "test": "npm run build -w @mettr/browser -w @mettr/node && npm run test --workspaces"
     },

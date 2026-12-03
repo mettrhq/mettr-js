@@ -9,6 +9,7 @@ now, what they do, where they came from and what broke, with no delay.
 | [`@mettr/browser`](packages/browser) | the browser script and the page's own events |
 | [`@mettr/node`](packages/node) | servers: Node, Bun, Deno, Workers; Express, Fastify, Hono |
 | [`@mettr/next`](packages/next) | Next.js: the script, a first-party proxy, crawlers, 404s, errors |
+| [`@mettr/cloudflare`](packages/cloudflare) | a Worker in front of any site on Cloudflare, with no change to the site |
 
 ## Developing
 
