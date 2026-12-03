@@ -32,6 +32,9 @@ beforeEach(() => {
     sent = [];
     waited = [];
     origin = () => new Response('<html></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    // One request in twenty sends its response time: none here, so a test
+    // sees only what it asserts.
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
     vi.stubGlobal('HTMLRewriter', FakeRewriter);
     vi.stubGlobal('fetch', async (input: Request | string, init: RequestInit = {}) => {
         const url = typeof input === 'string' ? input : input.url;
@@ -50,7 +53,10 @@ beforeEach(() => {
     });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+});
 
 async function settle(): Promise<void> {
     await Promise.all(waited);
