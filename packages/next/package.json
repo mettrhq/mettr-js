@@ -1,6 +1,6 @@
 {
     "name": "@mettr/next",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Live analytics for websites and SaaS products: mettr for Next.js, with the script, a first-party proxy, crawlers, 404s and errors",
     "license": "MIT",
     "type": "module",
@@ -12,7 +12,8 @@
         "privacy",
         "nextjs",
         "next",
-        "crawlers"
+        "crawlers",
+        "mcp"
     ],
     "homepage": "https://mettr.app/docs/nextjs",
     "repository": {
@@ -52,7 +53,7 @@
     },
     "dependencies": {
         "@mettr/browser": "^0.1.1",
-        "@mettr/node": "^0.1.0"
+        "@mettr/node": "^0.2.0"
     },
     "peerDependencies": {
         "next": ">=15.1",

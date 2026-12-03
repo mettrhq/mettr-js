@@ -9,7 +9,7 @@ import {
 } from './contract.js';
 import type { Finished, ImportedEvent, MettrEvent, Props, Subscription, Visitor } from './types.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export type MettrOptions = {
     /** The site's secret key (METTR_SECRET_KEY). Keep it on the server. */

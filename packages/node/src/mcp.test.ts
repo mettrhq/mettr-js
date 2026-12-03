@@ -154,8 +154,11 @@ describe('trackMcp', () => {
             { id: 2, method: 'tools/call', params: { name: 'a' } },
             { requestInfo: { headers: { 'MCP-Protocol-Version': ['2025-06-18'] } } },
         );
-        await settled();
-        await mettr.flush();
+        // Hashing the session is async (crypto.subtle): a busy machine needs more than a tick.
+        await vi.waitFor(async () => {
+            await mettr.flush();
+            expect(events(sent)).toHaveLength(2);
+        });
 
         const hash = createHash('sha256').update('session-1').digest('hex');
 
