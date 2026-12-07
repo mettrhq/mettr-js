@@ -9,7 +9,7 @@ import {
 } from './contract.js';
 import type { Finished, ImportedEvent, MettrEvent, Props, Subscription, Visitor } from './types.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 /** The longest referrer mettr takes: a longer one is left out. */
 export const MAX_REFERRER = 8000;

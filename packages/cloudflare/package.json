@@ -1,6 +1,6 @@
 {
     "name": "@mettr/cloudflare",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Live analytics for any site on Cloudflare: a Worker that sends crawlers' visits, 404s and response times to mettr and adds its script, with no change to the site",
     "license": "MIT",
     "type": "module",
@@ -38,6 +38,6 @@
         "prepublishOnly": "npm run typecheck && npm test && npm run build"
     },
     "dependencies": {
-        "@mettr/node": "^0.2.0"
+        "@mettr/node": "^0.2.1"
     }
 }

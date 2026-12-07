@@ -1,6 +1,6 @@
 {
     "name": "@mettr/next",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Live analytics for websites and SaaS products: mettr for Next.js, with the script, a first-party proxy, crawlers, 404s and errors",
     "license": "MIT",
     "type": "module",
@@ -53,7 +53,7 @@
     },
     "dependencies": {
         "@mettr/browser": "^0.1.1",
-        "@mettr/node": "^0.2.0"
+        "@mettr/node": "^0.2.1"
     },
     "peerDependencies": {
         "next": ">=15.1",
