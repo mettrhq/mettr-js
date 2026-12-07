@@ -19,11 +19,13 @@ export function visitorFromRequest(request: Request, options: VisitorOptions = {
     const relay = options.relay ?? forwardedFor(request.headers.get('x-forwarded-for'));
     const ip = visitorIp(relay, request.headers.get('cf-connecting-ip'));
     const userAgent = request.headers.get('user-agent');
+    const referrer = request.headers.get('referer');
 
     return {
         url: request.url,
         ...(ip === undefined ? {} : { ip }),
         ...(userAgent === null ? {} : { userAgent }),
+        ...(referrer === null ? {} : { referrer }),
         ...(options.userId === undefined ? {} : { userId: options.userId }),
         ...(options.staff === undefined ? {} : { staff: options.staff }),
     };

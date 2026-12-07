@@ -11,6 +11,20 @@ import type { Finished, ImportedEvent, MettrEvent, Props, Subscription, Visitor 
 
 export const VERSION = '0.2.0';
 
+/** The longest referrer mettr takes: a longer one is left out. */
+export const MAX_REFERRER = 8000;
+
+/**
+ * An error's referrer as mettr takes it: the visitor's, unless the event
+ * names its own; none for an empty one or one too long. mettr strips its
+ * secrets before it keeps it.
+ */
+function errorReferrer(event: MettrEvent, visitor: Visitor): string | undefined {
+    const referrer = event.referrer ?? (event.type === 'error' ? visitor.referrer : undefined);
+
+    return referrer === undefined || referrer === '' || referrer.length > MAX_REFERRER ? undefined : referrer;
+}
+
 export type MettrOptions = {
     /** The site's secret key (METTR_SECRET_KEY). Keep it on the server. */
     secretKey?: string | undefined;
@@ -205,6 +219,7 @@ export class Mettr {
                 url: 'url' in event ? (event.url ?? undefined) : visitor.url,
                 ip: event.ip ?? visitor.ip,
                 user_agent: event.user_agent ?? visitor.userAgent,
+                referrer: errorReferrer(event, visitor),
                 // A crawl is nobody's (mettr refuses one with a user).
                 user_id: event.type === 'crawl' ? undefined : (event.user_id ?? visitor.userId),
                 props: event.props === undefined || Object.keys(event.props).length === 0 ? undefined : event.props,

@@ -4,7 +4,9 @@ Live analytics for any site behind Cloudflare, with no change to the site:
 a Worker on the site's routes passes each request to the origin as it was
 and sends [mettr](https://mettr.app) what only a server sees. Crawlers'
 visits (search engines and AI crawlers seldom run scripts) go with the
-status the origin answered, alongside people's 404s and response times.
+status the origin answered, alongside people's 404s (each with the page
+the visitor came from, so a broken link on the site stands apart from a
+scanner's guess) and response times.
 The Worker also serves mettr's browser script from the site's own domain
 and adds its tag to every HTML page.
 

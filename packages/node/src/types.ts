@@ -32,6 +32,12 @@ export type Visitor = {
     ip?: string;
     userAgent?: string;
     userId?: string;
+    /**
+     * The page they came from (the Referer header): sent with errors
+     * alone, so mettr tells a broken link on the site from a scanner's
+     * guess, which comes with none.
+     */
+    referrer?: string;
     /** Staff (the site's own people): nothing of theirs is sent. */
     staff?: boolean;
 };

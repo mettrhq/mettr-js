@@ -108,11 +108,11 @@ describe('the worker', () => {
             staff: (request) => request.headers.has('x-staff'),
         });
 
-        await fetch(new Request('https://example.com/nope', { headers: { 'x-user': '42' } }), env, ctx);
+        await fetch(new Request('https://example.com/nope', { headers: { 'x-user': '42', referer: 'https://example.com/docs' } }), env, ctx);
         await fetch(new Request('https://example.com/nope', { headers: { 'x-staff': '1' } }), env, ctx);
         await settle();
 
-        expect(sent).toEqual([{ type: 'error', name: '404', url: 'https://example.com/nope', user_id: '42' }]);
+        expect(sent).toEqual([{ type: 'error', name: '404', url: 'https://example.com/nope', referrer: 'https://example.com/docs', user_id: '42' }]);
     });
 
     it('sends nothing for assets unless told', async () => {

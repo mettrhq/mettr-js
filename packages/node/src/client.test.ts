@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { client, events, fakeFetch } from '../test/fake';
-import { Mettr, VERSION } from './client';
+import { MAX_REFERRER, Mettr, VERSION } from './client';
 
 const visitor = {
     url: 'https://example.com/pricing?plan=pro',
@@ -327,6 +327,29 @@ describe('a finished request', () => {
         await mettr.flush();
 
         expect(events(sent)).toMatchObject([{ type: 'error', name: '404', url: visitor.url }]);
+    });
+
+    it("sends an error with the page the visitor came from, none too long, empty or another event's", async () => {
+        const { mettr, sent } = client();
+        const from = { ...visitor, referrer: 'https://example.com/docs' };
+
+        mettr.finished({ status: 404, ms: 3, visitor: from });
+        mettr.error('PaymentFailed', undefined, from);
+        // One the event names wins, even on another kind of event.
+        mettr.record({ type: 'pageview', referrer: 'https://www.google.com/' }, from);
+        mettr.event('signup', undefined, from);
+        mettr.error('404', undefined, { ...visitor, referrer: '' });
+        mettr.error('404', undefined, { ...visitor, referrer: `https://example.com/${'a'.repeat(MAX_REFERRER)}` });
+        await mettr.flush();
+
+        expect(events(sent).map((event) => event.referrer)).toEqual([
+            'https://example.com/docs',
+            'https://example.com/docs',
+            'https://www.google.com/',
+            undefined,
+            undefined,
+            undefined,
+        ]);
     });
 
     it('sends neither when told not to', async () => {

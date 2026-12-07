@@ -155,6 +155,7 @@ describe('the server helpers', () => {
             [URL_HEADER]: 'https://example.com/settings',
             'user-agent': 'Mozilla/5.0',
             'x-forwarded-for': '198.51.100.9',
+            referer: 'https://example.com/',
         });
     });
 
@@ -169,7 +170,8 @@ describe('the server helpers', () => {
 
         expect(events()).toEqual([
             { type: 'event', name: 'signup', props: { plan: 'pro' }, url: 'https://example.com/settings', ip: '198.51.100.9', user_agent: 'Mozilla/5.0', user_id: '42' },
-            { type: 'error', name: 'PaymentFailed', url: 'https://example.com/settings', ip: '198.51.100.9', user_agent: 'Mozilla/5.0' },
+            // The page they came from goes with an error alone.
+            { type: 'error', name: 'PaymentFailed', url: 'https://example.com/settings', ip: '198.51.100.9', user_agent: 'Mozilla/5.0', referrer: 'https://example.com/' },
             { type: 'revenue', name: 'order', revenue: { amount: 49, currency: 'EUR' }, props: { items: 1 }, url: 'https://example.com/settings', ip: '198.51.100.9', user_agent: 'Mozilla/5.0' },
         ]);
         expect(sent.find((item) => item.url.endsWith('/subscriptions'))?.body.subscriptions).toHaveLength(1);

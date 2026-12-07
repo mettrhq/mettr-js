@@ -20,11 +20,13 @@ export function visitorFromNode(
     const host = header('x-forwarded-host') ?? header('host') ?? 'localhost';
     const ip = visitorIp(relay ?? request.socket?.remoteAddress, header('cf-connecting-ip'));
     const userAgent = header('user-agent');
+    const referrer = header('referer');
 
     return {
         url: `${proto}://${host}${request.originalUrl ?? request.url ?? '/'}`,
         ...(ip === undefined ? {} : { ip }),
         ...(userAgent === undefined ? {} : { userAgent }),
+        ...(referrer === undefined ? {} : { referrer }),
         ...(userId === undefined ? {} : { userId }),
         ...(staff === undefined ? {} : { staff }),
     };

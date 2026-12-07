@@ -19,12 +19,12 @@ describe('a node request', () => {
 
         expect(
             visitorFromNode(
-                request({ headers: { 'user-agent': ['A', 'B'] as never, host: 'example.com' } as never, socket: undefined as never }),
+                request({ headers: { 'user-agent': ['A', 'B'] as never, host: 'example.com', referer: 'https://example.com/docs' } as never, socket: undefined as never }),
                 undefined,
                 '42',
                 true,
             ),
-        ).toEqual({ url: 'http://example.com/', userAgent: 'A', userId: '42', staff: true });
+        ).toEqual({ url: 'http://example.com/', userAgent: 'A', referrer: 'https://example.com/docs', userId: '42', staff: true });
     });
 
     it('reads a body from a stream of strings or bytes, or as a parser left it', async () => {

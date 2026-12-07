@@ -72,12 +72,15 @@ function client(env: MettrEnv): Mettr {
 function visitor<Env>(request: Request, env: Env, options: WorkerOptions<Env>): Visitor {
     const ip = request.headers.get('cf-connecting-ip');
     const userAgent = request.headers.get('user-agent');
+    const referrer = request.headers.get('referer');
     const userId = options.user?.(request, env);
 
     return {
         url: request.url,
         ...(ip === null ? {} : { ip }),
         ...(userAgent === null ? {} : { userAgent }),
+        // Sent with errors alone: a 404's tells a broken link from a guess.
+        ...(referrer === null ? {} : { referrer }),
         ...(userId === undefined ? {} : { userId }),
         staff: options.staff?.(request, env) ?? false,
     };

@@ -73,7 +73,10 @@ export default async function NotFound() {
 export { onRequestError } from '@mettr/next/server';
 ```
 
-Errors go by their class only, never their message.
+Errors go by their class only, never their message, each with the page the
+visitor came from (the `Referer` header), so mettr tells a broken link on
+your own site from a scanner's guess; mettr strips it of tokens and
+signatures before keeping it.
 
 ## Your own events
 

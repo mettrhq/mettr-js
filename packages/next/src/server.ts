@@ -18,11 +18,15 @@ type HeaderSource = { get(name: string): string | null };
 function visitorFrom(source: HeaderSource, url: string | undefined, extra: ServerVisitor): Visitor {
     const ip = visitorIp(forwardedFor(source.get('x-forwarded-for')), source.get('cf-connecting-ip'));
     const userAgent = source.get('user-agent');
+    // The page they came from, sent with errors alone (a 404's tells a
+    // broken link on the site from a scanner's guess).
+    const referrer = source.get('referer');
 
     return {
         ...(url === undefined ? {} : { url }),
         ...(ip === undefined ? {} : { ip }),
         ...(userAgent === null ? {} : { userAgent }),
+        ...(referrer === null ? {} : { referrer }),
         ...extra,
     };
 }

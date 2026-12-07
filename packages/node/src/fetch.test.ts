@@ -5,13 +5,14 @@ import { isMcpRequest, visitorFromRequest, withMettr } from './fetch';
 describe('the visitor of a fetch request', () => {
     it('is read from its url and headers', () => {
         const request = new Request('https://example.com/a?b=1', {
-            headers: { 'user-agent': 'Mozilla/5.0', 'x-forwarded-for': '198.51.100.9, 10.0.0.1' },
+            headers: { 'user-agent': 'Mozilla/5.0', 'x-forwarded-for': '198.51.100.9, 10.0.0.1', referer: 'https://example.com/' },
         });
 
         expect(visitorFromRequest(request, { userId: '42', staff: false })).toEqual({
             url: 'https://example.com/a?b=1',
             ip: '198.51.100.9',
             userAgent: 'Mozilla/5.0',
+            referrer: 'https://example.com/',
             userId: '42',
             staff: false,
         });
@@ -52,6 +53,19 @@ describe('withMettr', () => {
         expect(events(sent)).toMatchObject([
             { type: 'error', name: '404', url: 'https://example.com/posts/1', ip: '198.51.100.9', user_id: '7' },
             { type: 'event', name: 'response_time', props: { route: '/posts/:id', status: 404 } },
+        ]);
+    });
+
+    it("sends a 404 with the page the visitor came from, never a timing's", async () => {
+        const { mettr, sent } = client({ random: () => 0 });
+        const handler = withMettr(mettr, () => new Response(null, { status: 404 }));
+
+        await handler(new Request('https://example.com/old', { headers: { referer: 'https://example.com/docs' } }), {}, undefined);
+        await mettr.flush();
+
+        expect(events(sent).map((event) => [event.type, event.referrer])).toEqual([
+            ['error', 'https://example.com/docs'],
+            ['event', undefined],
         ]);
     });
 
