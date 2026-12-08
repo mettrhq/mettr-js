@@ -98,6 +98,10 @@ import { track } from '@mettr/next/client';
 track('export', { format: 'csv' });
 ```
 
+`set` from the same import adds props to every page view and event from
+then on (`set({ home_variant: 'b' })`, or a function asked at each send):
+see `@mettr/browser`.
+
 Props are flat: up to 30, each a string, number, boolean or null. For
 anything else (subscriptions of your own billing, history, deploys),
 `getMettr()` gives the `@mettr/node` client.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SRC, load, track } from './index';
+import { DEFAULT_SRC, load, set, track } from './index';
 
 function script(): HTMLScriptElement | null {
     return document.querySelector<HTMLScriptElement>('script#mettr-script');
@@ -53,5 +53,28 @@ describe('track', () => {
         track('signup', { plan: 'pro' });
 
         expect(real).toHaveBeenCalledWith('event', 'signup', { plan: 'pro' });
+    });
+});
+
+describe('set', () => {
+    it('queues global props until the script has loaded', () => {
+        const variant = () => ({ variant: 'b' });
+        set({ plan: 'free' });
+        load('pk_site');
+        set(variant);
+
+        expect(window.mettr!.q).toEqual([
+            ['set', { plan: 'free' }],
+            ['set', variant],
+        ]);
+    });
+
+    it('hands global props to the script once it runs', () => {
+        const real = vi.fn();
+        window.mettr = real;
+
+        set({ variant: 'b' });
+
+        expect(real).toHaveBeenCalledWith('set', { variant: 'b' });
     });
 });

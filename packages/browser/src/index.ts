@@ -5,7 +5,7 @@
  * The script itself (page views, SPA navigation, outbound clicks, presence)
  * is served by mettr and kept up to date there; this package only adds the
  * script tag and a queue, so calls made before the script has loaded are
- * sent once it has. Safe to import during server rendering: nothing runs
+ * sent once it has (global props first, so the first page view has them). Safe to import during server rendering: nothing runs
  * without a window.
  */
 
@@ -18,7 +18,13 @@ export type LoadOptions = {
     api?: string;
 };
 
-type Call = ['event', string, Props?];
+/**
+ * Props for every page view and event from then on: an object kept (null
+ * takes a key away), or a function asked at each send.
+ */
+export type GlobalProps = Props | (() => Props);
+
+type Call = ['event', string, (Props | undefined)?] | ['set', GlobalProps];
 
 type Mettr = ((...call: Call) => void) & { q?: Call[] };
 
@@ -87,4 +93,21 @@ export function track(name: string, props?: Props): void {
     }
 
     mettr(window)('event', name, props);
+}
+
+/**
+ * Adds props to every page view and event from then on, the first page
+ * view included when called before the script has loaded: a test's
+ * variant, say. An object is merged with those set before, null taking
+ * a key away; a function is asked at each send, for a value that changes
+ * without a reload. An event's own props win a key both have. Set a
+ * visitor's own values here, in the browser: written into cached HTML,
+ * they would be everyone's.
+ */
+export function set(props: GlobalProps): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    mettr(window)('set', props);
 }

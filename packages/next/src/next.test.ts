@@ -234,5 +234,6 @@ describe('the server helpers', () => {
 describe('the client helpers', () => {
     it('are the browser package\'s', () => {
         expect(typeof client.track).toBe('function');
+        expect(typeof client.set).toBe('function');
     });
 });

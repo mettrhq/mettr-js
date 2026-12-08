@@ -31,6 +31,21 @@ track('signup', { plan: 'pro' });
 Props are flat: up to 30, each a string, number, boolean or null. Calls made
 before the script has loaded are kept and sent once it has.
 
+To add props to every page view and event from then on (a test's variant,
+say), use `set`. Called before the script has loaded, it reaches the first
+page view too:
+
+```js
+import { set } from '@mettr/browser';
+
+set({ home_variant: 'b' });                                   // kept; null takes a key away
+set(() => ({ home_variant: readCookie('home_variant') }));    // asked at each send
+```
+
+An event's own props win a key both have, and these fill only the room left
+under the 30. Set a visitor's own values in the browser: written into a
+page's HTML, they would be everyone's once the page is cached at the edge.
+
 The package is safe to import during server rendering (Next.js, Nuxt,
 SvelteKit, Remix): without a window it does nothing.
 
