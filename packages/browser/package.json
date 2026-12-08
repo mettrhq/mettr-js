@@ -1,6 +1,6 @@
 {
     "name": "@mettr/browser",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "Live analytics for websites and SaaS products: mettr's browser script, from npm",
     "license": "MIT",
     "type": "module",
