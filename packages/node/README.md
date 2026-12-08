@@ -97,6 +97,15 @@ user as your server saw them. Only what a browser may send passes (page
 views, events, engagement, Web Vitals, presence), never a time, a user, an
 address or revenue.
 
+A page that loads the script from mettr itself (no proxy) can name the person
+signed in with their id's signature, which mettr checks against your secret
+key: pass it to `@mettr/browser`'s `load` or `identify`, or render
+`data-user` and `data-user-sig` on the tag.
+
+```js
+const signature = await mettr.userSignature(String(user.id));
+```
+
 ## Your own events
 
 ```js

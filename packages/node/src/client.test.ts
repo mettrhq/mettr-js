@@ -414,6 +414,19 @@ describe('the script tag', () => {
     });
 });
 
+describe('a signed-in user', () => {
+    it('is signed as mettr checks it: HMAC-SHA256 of the id with the hash of the secret key', async () => {
+        // The app's App\Ingest\Identity::signWithSecret('sk_test', '4821').
+        expect(await new Mettr({ secretKey: 'sk_test' }).userSignature('4821')).toBe(
+            'f55ba96658adf7260a0e16c6ab437b3e6a3521d1ba32ede1ea39bf32fceb2d33',
+        );
+    });
+
+    it('is not signed without a secret key', async () => {
+        expect(await new Mettr({ secretKey: '' }).userSignature('4821')).toBeNull();
+    });
+});
+
 describe('the proxy', () => {
     it('serves the script, kept for an hour', async () => {
         vi.useFakeTimers();

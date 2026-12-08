@@ -46,6 +46,24 @@ An event's own props win a key both have, and these fill only the room left
 under the 30. Set a visitor's own values in the browser: written into a
 page's HTML, they would be everyone's once the page is cached at the edge.
 
+## Signed-in users
+
+Name the person signed in, and their page views and events carry your id for
+them. mettr takes an id from a browser only with its signature, made by your
+server with your secret key (`userSignature` in `@mettr/node`, or
+[by hand](https://mettr.app/docs/browser-script#signed-in-users)):
+
+```js
+import { identify, load } from '@mettr/browser';
+
+load('pk_your_site_key', { user: { id: '4821', signature } }); // known as the page loads
+identify('4821', signature);                                   // after a sign-in without a reload
+identify(null);                                                // after a sign-out
+```
+
+Use your own id, never an email address. The id and its signature are kept
+in the page alone, never in a cookie or storage.
+
 The package is safe to import during server rendering (Next.js, Nuxt,
 SvelteKit, Remix): without a window it does nothing.
 

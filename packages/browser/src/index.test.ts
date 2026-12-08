@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SRC, load, set, track } from './index';
+import { DEFAULT_SRC, identify, load, set, track } from './index';
 
 function script(): HTMLScriptElement | null {
     return document.querySelector<HTMLScriptElement>('script#mettr-script');
@@ -76,5 +76,31 @@ describe('set', () => {
         set({ variant: 'b' });
 
         expect(real).toHaveBeenCalledWith('set', { variant: 'b' });
+    });
+});
+
+describe('identify', () => {
+    it('names the user on the tag when they are known as the page loads', () => {
+        load('pk_site', { user: { id: '4821', signature: 'a'.repeat(64) } });
+
+        expect(script()!.dataset.user).toBe('4821');
+        expect(script()!.dataset.userSig).toBe('a'.repeat(64));
+    });
+
+    it('queues the user until the script has loaded, and hands them over once it runs', () => {
+        identify('4821', 'a'.repeat(64));
+        load('pk_site');
+        identify(null);
+
+        expect(window.mettr!.q).toEqual([
+            ['identify', '4821', 'a'.repeat(64)],
+            ['identify', null, undefined],
+        ]);
+
+        const real = vi.fn();
+        window.mettr = real;
+        identify('7', 'b'.repeat(64));
+
+        expect(real).toHaveBeenCalledWith('identify', '7', 'b'.repeat(64));
     });
 });

@@ -158,6 +158,27 @@ export class Mettr {
         this.random = options.random ?? Math.random;
     }
 
+    /**
+     * The signature of a signed-in user's id, for the browser script's
+     * data-user-sig (or identify() in @mettr/browser): HMAC-SHA256 of the
+     * id, keyed with the SHA-256 of the secret key, in lower-case hex.
+     * mettr takes a user id from a browser only with it. Null without a
+     * secret key.
+     */
+    async userSignature(userId: string): Promise<string | null> {
+        if (this.secretKey === undefined || this.secretKey === '') {
+            return null;
+        }
+
+        const encoder = new TextEncoder();
+        const hex = (bytes: ArrayBuffer): string =>
+            Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        const keyHash = hex(await crypto.subtle.digest('SHA-256', encoder.encode(this.secretKey)));
+        const key = await crypto.subtle.importKey('raw', encoder.encode(keyHash), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+
+        return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(userId)));
+    }
+
     /** A custom event: mettr.event('signup', { plan: 'pro' }, { userId }). */
     event(name: string, props?: Props, visitor?: Visitor): void {
         this.record({ type: 'event', name, ...(props === undefined ? {} : { props }) }, visitor);

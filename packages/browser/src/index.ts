@@ -16,6 +16,11 @@ export type LoadOptions = {
     src?: string;
     /** Where events go when not to the script's own origin. */
     api?: string;
+    /**
+     * The person signed in, as your server signed them (userSignature in
+     * @mettr/node): their page views and events carry your id for them.
+     */
+    user?: { id: string; signature: string };
 };
 
 /**
@@ -24,7 +29,10 @@ export type LoadOptions = {
  */
 export type GlobalProps = Props | (() => Props);
 
-type Call = ['event', string, (Props | undefined)?] | ['set', GlobalProps];
+type Call =
+    | ['event', string, (Props | undefined)?]
+    | ['set', GlobalProps]
+    | ['identify', string | null, (string | undefined)?];
 
 type Mettr = ((...call: Call) => void) & { q?: Call[] };
 
@@ -80,7 +88,27 @@ export function load(key: string, options: LoadOptions = {}): void {
         script.dataset.api = options.api;
     }
 
+    if (options.user !== undefined) {
+        script.dataset.user = options.user.id;
+        script.dataset.userSig = options.user.signature;
+    }
+
     document.head.appendChild(script);
+}
+
+/**
+ * Names the person signed in from now on, with the signature your server
+ * made with your secret key (userSignature in @mettr/node), after a
+ * sign-in without a reload; null after they sign out. Kept in the page
+ * alone, never in a cookie or storage. Called before the script has
+ * loaded, it reaches the first page view.
+ */
+export function identify(userId: string | null, signature?: string): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    mettr(window)('identify', userId, signature);
 }
 
 /**
