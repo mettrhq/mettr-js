@@ -43,6 +43,17 @@ describe('the shared contract', () => {
         expect(RESPONSE_TIME_SAMPLE).toBe(contract.response_time_sample);
         expect(CRAWLER_PATTERN.source).toBe(contract.crawler_pattern);
         expect(CRAWLER_PATTERN.flags).toBe('i');
+        // A feed reader is a crawler, a person on a Cubot phone is not.
+        expect(
+            CRAWLER_PATTERN.test(
+                'Feedly/1.0 (+http://www.feedly.com/fetcher.html; 3 subscribers)',
+            ),
+        ).toBe(true);
+        expect(
+            CRAWLER_PATTERN.test(
+                'Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36',
+            ),
+        ).toBe(false);
         expect(CLOUDFLARE).toEqual(contract.cloudflare);
         expect(MCP).toEqual({
             methods: contract.mcp.methods,
