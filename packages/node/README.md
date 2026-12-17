@@ -94,8 +94,8 @@ The tag loads the script from `/_live/script.js` and sends its events to
 `/_live/events`, which the middleware serves: ad blockers mostly leave
 first-party requests alone, and the events carry the visitor's address and
 user as your server saw them. Only what a browser may send passes (page
-views, events, engagement, Web Vitals, presence), never a time, a user, an
-address or revenue.
+views, events, JavaScript errors, engagement, Web Vitals, presence), never a
+time, a user, an address or revenue.
 
 A page that loads the script from mettr itself (no proxy) can name the person
 signed in with their id's signature, which mettr checks against your secret

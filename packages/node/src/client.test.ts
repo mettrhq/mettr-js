@@ -472,6 +472,7 @@ describe('the proxy', () => {
                 events: [
                     { type: 'pageview', url: 'https://example.com/a', referrer: 'https://google.com/', user_id: 'forged', ts: '2020-01-01' },
                     { type: 'revenue', name: 'fake', revenue: { amount: 1000, currency: 'USD' } },
+                    { type: 'error', name: 'js_error', url: 'https://example.com/a', props: { message: 'x is not defined', class: 'ReferenceError', line: 3 } },
                     { type: 'vital', url: 'https://example.com/a', props: { lcp: 1200 } },
                     { type: 'presence', url: 42 },
                     'nonsense',
@@ -482,9 +483,18 @@ describe('the proxy', () => {
         );
         await mettr.flush();
 
-        expect(result).toEqual({ status: 202, body: { accepted: 3 } });
+        expect(result).toEqual({ status: 202, body: { accepted: 4 } });
         expect(events(sent)).toEqual([
             { type: 'pageview', url: 'https://example.com/a', referrer: 'https://google.com/', ip: visitor.ip, user_agent: 'Mozilla/5.0', user_id: '42' },
+            {
+                type: 'error',
+                name: 'js_error',
+                url: 'https://example.com/a',
+                props: { message: 'x is not defined', class: 'ReferenceError', line: 3 },
+                ip: visitor.ip,
+                user_agent: 'Mozilla/5.0',
+                user_id: '42',
+            },
             { type: 'vital', url: 'https://example.com/a', props: { lcp: 1200 }, ip: visitor.ip, user_agent: 'Mozilla/5.0', user_id: '42' },
             { type: 'presence', ip: visitor.ip, user_agent: 'Mozilla/5.0', user_id: '42' },
         ]);

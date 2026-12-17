@@ -30,7 +30,7 @@ export const PROXY = {
     path: '_live',
     maxBytes: 65536,
     maxEvents: 20,
-    types: ['pageview', 'event', 'engagement', 'vital', 'presence'],
+    types: ['pageview', 'event', 'error', 'engagement', 'vital', 'presence'],
     fields: ['type', 'name', 'url', 'referrer', 'props', 'automated'],
     scriptCacheSeconds: 3600,
     scriptRetrySeconds: 60,
