@@ -2,11 +2,11 @@
  * mettr in front of any site on Cloudflare: a Worker on the site's routes
  * that passes each request to the origin as it was, and sends what only a
  * server sees (crawlers' visits with the status the origin answered, 404s,
- * response times), serves the browser script from the site's own domain,
+ * server errors, response times with how the cache answered), serves the browser script from the site's own domain,
  * and adds its tag to HTML pages. Nothing on the site changes.
  */
 
-import { isMcpRequest, Mettr, type Visitor } from '@mettr/node';
+import { isMcpRequest, Mettr, RESPONSE_TIME_SAMPLE, type Visitor } from '@mettr/node';
 
 export type MettrEnv = {
     METTR_SECRET_KEY?: string;
@@ -58,6 +58,8 @@ function client(env: MettrEnv): Mettr {
                 enabled: Boolean(env.METTR_SECRET_KEY || env.METTR_PUBLIC_KEY),
                 // An isolate may stop once the response is sent: waitUntil sends.
                 flushInterval: 0,
+                // The Worker sends its own, with how the cache answered (timed).
+                responseTimeSample: 0,
             }),
         };
     }
@@ -84,6 +86,31 @@ function visitor<Env>(request: Request, env: Env, options: WorkerOptions<Env>): 
         ...(userId === undefined ? {} : { userId }),
         staff: options.staff?.(request, env) ?? false,
     };
+}
+
+/**
+ * A sample of requests sends how long the answer took, how Cloudflare's
+ * cache answered (CF-Cache-Status) and from which data center. No route:
+ * only the app knows it.
+ */
+function timed(mettr: Mettr, request: Request, response: Response, ms: number, seen: Visitor): void {
+    if (Math.random() >= RESPONSE_TIME_SAMPLE) {
+        return;
+    }
+
+    const cache = response.headers.get('cf-cache-status');
+    const colo = (request as { cf?: { colo?: string } }).cf?.colo;
+
+    mettr.event(
+        'response_time',
+        {
+            ms,
+            status: response.status,
+            ...(cache === null ? {} : { cache: cache.toLowerCase() }),
+            ...(colo === undefined ? {} : { colo }),
+        },
+        seen,
+    );
 }
 
 /** Adds the script tag to an HTML page's <head>, as Cloudflare streams it. */
@@ -122,7 +149,15 @@ export function mettrWorker<Env extends MettrEnv>(options: WorkerOptions<Env> = 
 
         // An MCP client's request is no page: the origin's SDK counts its calls.
         if ((options.assets === true || !ASSET.test(new URL(request.url).pathname)) && !isMcpRequest(request)) {
-            mettr.finished({ status: response.status, ms: Date.now() - started, visitor: seen });
+            const ms = Date.now() - started;
+            mettr.finished({ status: response.status, ms, visitor: seen });
+
+            // A crawler's says its status itself.
+            if (response.status >= 500 && !mettr.isCrawler(seen.userAgent)) {
+                mettr.error('server_error', { status: response.status }, seen);
+            }
+
+            timed(mettr, request, response, ms, seen);
             ctx.waitUntil(mettr.flush());
         }
 

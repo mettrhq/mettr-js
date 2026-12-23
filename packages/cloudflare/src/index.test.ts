@@ -115,6 +115,35 @@ describe('the worker', () => {
         expect(sent).toEqual([{ type: 'error', name: '404', url: 'https://example.com/nope', referrer: 'https://example.com/docs', user_id: '42' }]);
     });
 
+    it("sends a person's 5xx as a server error, a crawler's as its visit alone", async () => {
+        origin = () => new Response('', { status: 522 });
+
+        await worker.fetch(new Request('https://example.com/pricing'), env, ctx);
+        await worker.fetch(new Request('https://example.com/pricing', { headers: { 'user-agent': 'GPTBot/1.1' } }), env, ctx);
+        await settle();
+
+        expect(sent).toEqual([
+            { type: 'error', name: 'server_error', url: 'https://example.com/pricing', props: { status: 522 } },
+            { type: 'crawl', url: 'https://example.com/pricing', user_agent: 'GPTBot/1.1', props: { status: 522 } },
+        ]);
+    });
+
+    it('sends a sample of response times with how the cache answered and where', async () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.01);
+        origin = () => new Response('', { headers: { 'cf-cache-status': 'HIT' } });
+        const request = Object.assign(new Request('https://example.com/pricing'), { cf: { colo: 'WAW' } });
+        await worker.fetch(request, env, ctx);
+
+        origin = () => new Response('');
+        await worker.fetch(new Request('https://example.com/pricing'), env, ctx);
+        await settle();
+
+        expect(sent).toEqual([
+            { type: 'event', name: 'response_time', url: 'https://example.com/pricing', props: { ms: expect.any(Number), status: 200, cache: 'hit', colo: 'WAW' } },
+            { type: 'event', name: 'response_time', url: 'https://example.com/pricing', props: { ms: expect.any(Number), status: 200 } },
+        ]);
+    });
+
     it('sends nothing for assets unless told', async () => {
         origin = () => new Response('', { status: 404 });
         const bot = { headers: { 'user-agent': 'Googlebot-Image/1.0' } };

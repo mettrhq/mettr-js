@@ -1,6 +1,6 @@
 {
     "name": "@mettr/cloudflare",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "description": "Live analytics for any site on Cloudflare: a Worker that sends crawlers' visits, 404s and response times to mettr and adds its script, with no change to the site",
     "license": "MIT",
     "type": "module",

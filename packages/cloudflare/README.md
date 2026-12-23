@@ -6,7 +6,9 @@ and sends [mettr](https://mettr.app) what only a server sees. Crawlers'
 visits (search engines and AI crawlers seldom run scripts) go with the
 status the origin answered, alongside people's 404s (each with the page
 the visitor came from, so a broken link on the site stands apart from a
-scanner's guess) and response times.
+scanner's guess), 5xx answers (`server_error`, an origin that is down
+included) and a sample of response times, each with how Cloudflare's cache
+answered (`cache`) and from which data center (`colo`).
 The Worker also serves mettr's browser script from the site's own domain
 and adds its tag to every HTML page.
 
