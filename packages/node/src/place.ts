@@ -1,5 +1,5 @@
 import { PLACE_HEADER } from './contract.js';
-import { viaCloudflare } from './ip.js';
+import { placedByCloudflare } from './ip.js';
 import type { Place } from './types.js';
 
 type Said = { [field in keyof Place]?: unknown };
@@ -99,7 +99,7 @@ function fromWorker(header: string | null | undefined): Place | undefined {
  * country, and the rest when the zone adds visitor location headers.
  */
 export function visitorPlace(relay: string | undefined, header: (name: string) => string | null | undefined): Place | undefined {
-    if (!viaCloudflare(relay)) {
+    if (!placedByCloudflare(relay, header('cf-connecting-ip'))) {
         return undefined;
     }
 

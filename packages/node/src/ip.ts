@@ -122,6 +122,19 @@ export function viaCloudflare(relay: string | undefined): boolean {
 }
 
 /**
+ * Whether Cloudflare's word on the visitor's place counts: it relayed the
+ * request, or the relay is the visitor's address already (Express's "trust
+ * proxy", X-Forwarded-For's first), so that the two agree. Sent past
+ * Cloudflare, such a request could misplace only its own sender.
+ */
+export function placedByCloudflare(relay: string | undefined, connecting: string | null | undefined): boolean {
+    const from = parseIp(unmapped(relay ?? ''));
+    const visitor = parseIp(unmapped(connecting ?? ''));
+
+    return viaCloudflare(relay) || (from !== null && from.family === visitor?.family && from.bits === visitor.bits);
+}
+
+/**
  * The visitor's address, not the edge node relaying the request.
  *
  * Behind Cloudflare, the address the request came from (the relay) is a

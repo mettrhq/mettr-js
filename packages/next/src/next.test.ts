@@ -180,9 +180,13 @@ describe('the server helpers', () => {
     it('say where Cloudflare places the visitor', async () => {
         state.headers = new Headers({ 'x-forwarded-for': '104.16.0.1', 'cf-connecting-ip': '198.51.100.9', 'cf-ipcountry': 'UA' });
         await server.track('x');
+        // As Cloudflare sends it: the visitor first, its own node after.
+        state.headers = new Headers({ 'x-forwarded-for': '198.51.100.9, 104.16.0.1', 'cf-connecting-ip': '198.51.100.9', 'cf-ipcountry': 'UA' });
+        await server.track('x');
         await settle();
 
-        expect(events()).toEqual([{ type: 'event', name: 'x', ip: '198.51.100.9', place: { country: 'UA' } }]);
+        const event = { type: 'event', name: 'x', ip: '198.51.100.9', place: { country: 'UA' } };
+        expect(events()).toEqual([event, event]);
     });
 
     it('read a request the middleware did not see', async () => {

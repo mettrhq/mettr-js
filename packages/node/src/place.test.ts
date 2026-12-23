@@ -71,6 +71,15 @@ describe('visitorPlace', () => {
         expect(visitorPlace(undefined, () => 'UA')).toBeUndefined();
     });
 
+    it("believes Cloudflare when the relay is the visitor's address already", () => {
+        const headers = (connecting: string) => ({ 'cf-ipcountry': 'UA', 'cf-connecting-ip': connecting });
+
+        expect(placed(headers('203.0.113.9'), '::ffff:203.0.113.9')).toEqual({ country: 'UA' });
+        expect(placed(headers('2001:DB8:0::7'), '2001:db8::7')).toEqual({ country: 'UA' });
+        expect(placed(headers('203.0.113.9'), '198.51.100.4')).toBeUndefined();
+        expect(placed(headers('nonsense'), 'nonsense')).toBeUndefined();
+    });
+
     it("takes the Worker's once it is on, else the headers", () => {
         const kyiv = { country: 'UA', city: 'Kyiv', lat: 50.45 };
         vi.stubEnv('METTR_WORKER', '');
