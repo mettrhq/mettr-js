@@ -106,7 +106,7 @@ describe('events', () => {
 
         mettr.record({ type: 'event', name: 'a', url: 'https://example.com/own', props: {} }, visitor);
         mettr.record({ type: 'presence', url: null }, visitor);
-        mettr.record({ type: 'event', name: 'b', user_id: '7', ip: '198.51.100.1', user_agent: 'Bot' }, visitor);
+        mettr.record({ type: 'event', name: 'b', user_id: '7', ip: '198.51.100.1', user_agent: 'Bot' }, { ...visitor, place: { country: 'UA' } });
         await mettr.flush();
 
         expect(events(sent)).toEqual([
@@ -119,11 +119,11 @@ describe('events', () => {
     it('send a crawl as nobody\'s', async () => {
         const { mettr, sent } = client();
 
-        mettr.crawl(200, { ...visitor, userAgent: 'GPTBot/1.0' });
+        mettr.crawl(200, { ...visitor, userAgent: 'GPTBot/1.0', place: { country: 'UA' } });
         await mettr.flush();
 
         expect(events(sent)).toEqual([
-            { type: 'crawl', props: { status: 200 }, url: visitor.url, ip: visitor.ip, user_agent: 'GPTBot/1.0' },
+            { type: 'crawl', props: { status: 200 }, url: visitor.url, ip: visitor.ip, user_agent: 'GPTBot/1.0', place: { country: 'UA' } },
         ]);
     });
 

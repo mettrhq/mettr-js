@@ -38,6 +38,6 @@
         "prepublishOnly": "npm run typecheck && npm test && npm run build"
     },
     "dependencies": {
-        "@mettr/node": "^0.2.1"
+        "@mettr/node": "^0.2.4"
     }
 }

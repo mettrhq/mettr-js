@@ -93,3 +93,6 @@ export const CLOUDFLARE = [
     '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
     '2a06:98c0::/29', '2c0f:f248::/32',
 ] as const;
+
+/** Carries the visitor's place from a Worker to the app behind it (withPlace). */
+export const PLACE_HEADER = 'Mettr-Place';

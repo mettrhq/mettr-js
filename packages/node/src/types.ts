@@ -5,6 +5,18 @@ export type Props = Record<string, string | number | boolean | null>;
 
 export type EventType = 'pageview' | 'event' | 'error' | 'revenue' | 'engagement' | 'vital' | 'presence' | 'crawl';
 
+/** Where a visitor is, as Cloudflare says it: preferred to the address's. */
+export type Place = {
+    /** Two letters, in capitals. */
+    country: string;
+    region?: string;
+    region_code?: string;
+    city?: string;
+    lat?: number;
+    lon?: number;
+    timezone?: string;
+};
+
 /** An event as mettr's ingest API takes it (POST /api/v1/events). */
 export type MettrEvent = {
     type: EventType;
@@ -15,6 +27,7 @@ export type MettrEvent = {
     user_id?: string;
     ip?: string;
     user_agent?: string;
+    place?: Place;
     props?: Props;
     revenue?: { amount: number; currency: string };
     automated?: boolean;
@@ -31,6 +44,8 @@ export type Visitor = {
     url?: string;
     ip?: string;
     userAgent?: string;
+    /** Where they are (cloudflarePlace); left out, mettr goes by the address. */
+    place?: Place;
     userId?: string;
     /**
      * The page they came from (the Referer header): sent with errors

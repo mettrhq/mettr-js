@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import worker, { mettrWorker } from './index';
+import worker, { mettrWorker, withPlace } from './index';
 
 type Sent = Record<string, unknown>;
 
@@ -131,7 +131,7 @@ describe('the worker', () => {
     it('sends a sample of response times with how the cache answered and where', async () => {
         vi.spyOn(Math, 'random').mockReturnValue(0.01);
         origin = () => new Response('', { headers: { 'cf-cache-status': 'HIT' } });
-        const request = Object.assign(new Request('https://example.com/pricing'), { cf: { colo: 'WAW' } });
+        const request = Object.assign(new Request('https://example.com/pricing'), { cf: { colo: 'WAW', country: 'PL', city: 'Warsaw' } });
         await worker.fetch(request, env, ctx);
 
         origin = () => new Response('');
@@ -139,7 +139,7 @@ describe('the worker', () => {
         await settle();
 
         expect(sent).toEqual([
-            { type: 'event', name: 'response_time', url: 'https://example.com/pricing', props: { ms: expect.any(Number), status: 200, cache: 'hit', colo: 'WAW' } },
+            { type: 'event', name: 'response_time', url: 'https://example.com/pricing', props: { ms: expect.any(Number), status: 200, cache: 'hit', colo: 'WAW' }, place: { country: 'PL', city: 'Warsaw' } },
             { type: 'event', name: 'response_time', url: 'https://example.com/pricing', props: { ms: expect.any(Number), status: 200 } },
         ]);
     });
@@ -202,4 +202,19 @@ describe('the worker', () => {
 
         expect(sent).toEqual([]);
     });
+});
+
+it("hands the visitor's place to the app behind when told to", async () => {
+    const seen: (string | null)[] = [];
+    const own = mettrWorker({
+        origin: async (request) => {
+            seen.push(withPlace(request).headers.get('mettr-place'));
+
+            return new Response('');
+        },
+    });
+
+    await own(Object.assign(new Request('https://example.com/'), { cf: { country: 'UA' } }), env, ctx);
+
+    expect(seen).toEqual([encodeURIComponent('{"country":"UA"}')]);
 });

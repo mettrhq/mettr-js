@@ -11,4 +11,5 @@ export * from './contract.js';
 export { isMcpRequest, settle, visitorFromRequest, withMettr } from './fetch.js';
 export type { Handler, VisitorOptions, WithMettrOptions } from './fetch.js';
 export { forwardedFor, inRange, isIp, visitorIp } from './ip.js';
+export { cloudflarePlace, withPlace } from './place.js';
 export type * from './types.js';

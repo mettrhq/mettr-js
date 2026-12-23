@@ -6,7 +6,10 @@
  * and adds its tag to HTML pages. Nothing on the site changes.
  */
 
-import { isMcpRequest, Mettr, RESPONSE_TIME_SAMPLE, type Visitor } from '@mettr/node';
+import { cloudflarePlace, isMcpRequest, Mettr, RESPONSE_TIME_SAMPLE, type Visitor } from '@mettr/node';
+
+/** For `origin`: hands the visitor's place to an app that sends its own events. */
+export { withPlace } from '@mettr/node';
 
 export type MettrEnv = {
     METTR_SECRET_KEY?: string;
@@ -69,18 +72,21 @@ function client(env: MettrEnv): Mettr {
 
 /**
  * The visitor: Cloudflare puts the visitor's own address in
- * CF-Connecting-IP, and a Worker's request always came through Cloudflare.
+ * CF-Connecting-IP, and a Worker's request always came through Cloudflare,
+ * which says where they are too (request.cf).
  */
 function visitor<Env>(request: Request, env: Env, options: WorkerOptions<Env>): Visitor {
     const ip = request.headers.get('cf-connecting-ip');
     const userAgent = request.headers.get('user-agent');
     const referrer = request.headers.get('referer');
+    const place = cloudflarePlace(request);
     const userId = options.user?.(request, env);
 
     return {
         url: request.url,
         ...(ip === null ? {} : { ip }),
         ...(userAgent === null ? {} : { userAgent }),
+        ...(place === undefined ? {} : { place }),
         // Sent with errors alone: a 404's tells a broken link from a guess.
         ...(referrer === null ? {} : { referrer }),
         ...(userId === undefined ? {} : { userId }),

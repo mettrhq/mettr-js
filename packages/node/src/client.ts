@@ -9,7 +9,7 @@ import {
 } from './contract.js';
 import type { Finished, ImportedEvent, MettrEvent, Props, Subscription, Visitor } from './types.js';
 
-export const VERSION = '0.2.3';
+export const VERSION = '0.2.4';
 
 /** The longest referrer mettr takes: a longer one is left out. */
 export const MAX_REFERRER = 8000;
@@ -240,6 +240,8 @@ export class Mettr {
                 url: 'url' in event ? (event.url ?? undefined) : visitor.url,
                 ip: event.ip ?? visitor.ip,
                 user_agent: event.user_agent ?? visitor.userAgent,
+                // The visitor's, so never beside an address the event names itself.
+                place: event.place ?? (event.ip === undefined ? visitor.place : undefined),
                 referrer: errorReferrer(event, visitor),
                 // A crawl is nobody's (mettr refuses one with a user).
                 user_id: event.type === 'crawl' ? undefined : (event.user_id ?? visitor.userId),
