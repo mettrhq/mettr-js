@@ -1,4 +1,4 @@
-import { forwardedFor, type Props, type Subscription, type Visitor, visitorIp } from '@mettr/node';
+import { forwardedFor, type Props, type Subscription, type Visitor, visitorIp, visitorPlace } from '@mettr/node';
 import { withMcp as trackFetch, type WithMcpOptions } from '@mettr/node/mcp';
 import type { Instrumentation } from 'next';
 import { headers } from 'next/headers';
@@ -16,7 +16,9 @@ export type ServerVisitor = { userId?: string; staff?: boolean };
 type HeaderSource = { get(name: string): string | null };
 
 function visitorFrom(source: HeaderSource, url: string | undefined, extra: ServerVisitor): Visitor {
-    const ip = visitorIp(forwardedFor(source.get('x-forwarded-for')), source.get('cf-connecting-ip'));
+    const relay = forwardedFor(source.get('x-forwarded-for'));
+    const ip = visitorIp(relay, source.get('cf-connecting-ip'));
+    const place = visitorPlace(relay, (name) => source.get(name));
     const userAgent = source.get('user-agent');
     // The page they came from, sent with errors alone (a 404's tells a
     // broken link on the site from a scanner's guess).
@@ -25,6 +27,7 @@ function visitorFrom(source: HeaderSource, url: string | undefined, extra: Serve
     return {
         ...(url === undefined ? {} : { url }),
         ...(ip === undefined ? {} : { ip }),
+        ...(place === undefined ? {} : { place }),
         ...(userAgent === null ? {} : { userAgent }),
         ...(referrer === null ? {} : { referrer }),
         ...extra,

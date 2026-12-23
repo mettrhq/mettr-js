@@ -114,6 +114,13 @@ export function inRange(address: string, cidr: string): boolean {
     return ip.bits >> shift === network.bits >> shift;
 }
 
+/** Whether Cloudflare relayed the request, so its headers can be believed. */
+export function viaCloudflare(relay: string | undefined): boolean {
+    const from = relay === undefined ? undefined : unmapped(relay);
+
+    return from !== undefined && CLOUDFLARE.some((range) => inRange(from, range));
+}
+
 /**
  * The visitor's address, not the edge node relaying the request.
  *
@@ -127,12 +134,7 @@ export function inRange(address: string, cidr: string): boolean {
 export function visitorIp(relay: string | undefined, connecting: string | null | undefined): string | undefined {
     const from = relay === undefined ? undefined : unmapped(relay);
 
-    if (
-        from !== undefined &&
-        typeof connecting === 'string' &&
-        isIp(connecting) &&
-        CLOUDFLARE.some((range) => inRange(from, range))
-    ) {
+    if (typeof connecting === 'string' && isIp(connecting) && viaCloudflare(relay)) {
         return unmapped(connecting);
     }
 

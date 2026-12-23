@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import { PROXY } from './contract.js';
 import { visitorIp } from './ip.js';
+import { visitorPlace } from './place.js';
 import type { Visitor } from './types.js';
 
 /** The visitor as a Node request shows them. */
@@ -18,13 +19,16 @@ export function visitorFromNode(
     const encrypted = (request.socket as { encrypted?: boolean } | undefined)?.encrypted === true;
     const proto = header('x-forwarded-proto')?.split(',')[0]?.trim() ?? (encrypted ? 'https' : 'http');
     const host = header('x-forwarded-host') ?? header('host') ?? 'localhost';
-    const ip = visitorIp(relay ?? request.socket?.remoteAddress, header('cf-connecting-ip'));
+    const from = relay ?? request.socket?.remoteAddress;
+    const ip = visitorIp(from, header('cf-connecting-ip'));
+    const place = visitorPlace(from, header);
     const userAgent = header('user-agent');
     const referrer = header('referer');
 
     return {
         url: `${proto}://${host}${request.originalUrl ?? request.url ?? '/'}`,
         ...(ip === undefined ? {} : { ip }),
+        ...(place === undefined ? {} : { place }),
         ...(userAgent === undefined ? {} : { userAgent }),
         ...(referrer === undefined ? {} : { referrer }),
         ...(userId === undefined ? {} : { userId }),

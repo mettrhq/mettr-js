@@ -177,6 +177,14 @@ describe('the server helpers', () => {
         expect(sent.find((item) => item.url.endsWith('/subscriptions'))?.body.subscriptions).toHaveLength(1);
     });
 
+    it('say where Cloudflare places the visitor', async () => {
+        state.headers = new Headers({ 'x-forwarded-for': '104.16.0.1', 'cf-connecting-ip': '198.51.100.9', 'cf-ipcountry': 'UA' });
+        await server.track('x');
+        await settle();
+
+        expect(events()).toEqual([{ type: 'event', name: 'x', ip: '198.51.100.9', place: { country: 'UA' } }]);
+    });
+
     it('read a request the middleware did not see', async () => {
         state.headers = new Headers();
         await server.track('x');

@@ -48,6 +48,11 @@ app.use(mettrMiddleware(mettr, {
 app.use(mettrErrorHandler(mettr));      // after the routes
 ```
 
+Behind Cloudflare, visitors are placed where it says they are: the country,
+and the city once the zone adds visitor location headers. With a Worker in
+front of the app that hands the place on (`withPlace` of
+`@mettr/cloudflare`), set `METTR_WORKER=true`.
+
 Set Express's `trust proxy` when the app runs behind a proxy, so `req.ip`
 is the visitor's. Behind Cloudflare the visitor's address comes from
 `CF-Connecting-IP`, and only when the request came from Cloudflare.

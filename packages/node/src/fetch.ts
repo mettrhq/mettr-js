@@ -1,5 +1,6 @@
 import type { Mettr } from './client.js';
 import { forwardedFor, visitorIp } from './ip.js';
+import { cloudflarePlace, visitorPlace } from './place.js';
 import type { Visitor } from './types.js';
 
 export type VisitorOptions = {
@@ -18,12 +19,14 @@ export type VisitorOptions = {
 export function visitorFromRequest(request: Request, options: VisitorOptions = {}): Visitor {
     const relay = options.relay ?? forwardedFor(request.headers.get('x-forwarded-for'));
     const ip = visitorIp(relay, request.headers.get('cf-connecting-ip'));
+    const place = cloudflarePlace(request) ?? visitorPlace(relay, (name) => request.headers.get(name));
     const userAgent = request.headers.get('user-agent');
     const referrer = request.headers.get('referer');
 
     return {
         url: request.url,
         ...(ip === undefined ? {} : { ip }),
+        ...(place === undefined ? {} : { place }),
         ...(userAgent === null ? {} : { userAgent }),
         ...(referrer === null ? {} : { referrer }),
         ...(options.userId === undefined ? {} : { userId: options.userId }),
